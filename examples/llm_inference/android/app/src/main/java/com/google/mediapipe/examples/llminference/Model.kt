@@ -142,7 +142,7 @@ enum class Model(
         url = "https://huggingface.co/litert-community/TinyLlama-1.1B-Chat-v1.0/resolve/main/TinyLlama-1.1B-Chat-v1.0_multi-prefill-seq_q8_ekv1280.task",
         licenseUrl = "",
         needsAuth = false,
-        preferredBackend = Backend.CPU,
+        preferredBackend = Backend.GPU,
         thinking = false,
         temperature = 0.95f,
         topK = 40,

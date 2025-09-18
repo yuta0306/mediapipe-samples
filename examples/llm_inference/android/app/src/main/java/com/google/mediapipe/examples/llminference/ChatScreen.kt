@@ -1,6 +1,7 @@
 package com.google.mediapipe.examples.llminference
 
 import android.content.Context
+import java.util.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -63,11 +64,15 @@ internal fun ChatRoute(
 
     val uiState by chatViewModel.uiState.collectAsStateWithLifecycle()
     val textInputEnabled by chatViewModel.isTextInputEnabled.collectAsStateWithLifecycle()
+    val tokensPerSecond by chatViewModel.tokensPerSecond.collectAsStateWithLifecycle(0.0)
+    val decodeTokensPerSecond by chatViewModel.decodeTokensPerSecond.collectAsStateWithLifecycle(0.0)
     ChatScreen(
         context,
         uiState,
         textInputEnabled,
         remainingTokens = chatViewModel.tokensRemaining,
+        tokensPerSecond = chatViewModel.tokensPerSecond,
+        decodeTokensPerSecond = chatViewModel.decodeTokensPerSecond,
         resetTokenCount = {
             chatViewModel.recomputeSizeInTokens("")
         },
@@ -87,6 +92,8 @@ fun ChatScreen(
     uiState: UiState,
     textInputEnabled: Boolean,
     remainingTokens: StateFlow<Int>,
+    tokensPerSecond: StateFlow<Double>,
+    decodeTokensPerSecond: StateFlow<Double>,
     resetTokenCount: () -> Unit,
     onSendMessage: (String) -> Unit,
     onChangedMessage: (String) -> Unit,
@@ -94,6 +101,8 @@ fun ChatScreen(
 ) {
     var userMessage by rememberSaveable { mutableStateOf("") }
     val tokens by remainingTokens.collectAsState(initial = -1)
+    val tokps by tokensPerSecond.collectAsState(initial = 0.0)
+    val decodeTokps by decodeTokensPerSecond.collectAsState(initial = 0.0)
 
     Column(
         modifier = Modifier
@@ -113,7 +122,15 @@ fun ChatScreen(
                 style = MaterialTheme.typography.titleSmall
             )
             Text(
-                text = if (tokens >= 0) "$tokens ${stringResource(R.string.tokens_remaining)}" else "",
+                text = run {
+                    val totalRate = String.format(Locale.US, "%.1f", tokps)
+                    val decodeRate = String.format(Locale.US, "%.1f", decodeTokps)
+                    val parts = mutableListOf<String>()
+                    if (tokens >= 0) parts.add("$tokens ${stringResource(R.string.tokens_remaining)}")
+                    if (tokps > 0.0) parts.add("$totalRate ${stringResource(R.string.tok_per_sec)}")
+                    if (decodeTokps > 0.0) parts.add("$decodeRate ${stringResource(R.string.decode_tok_per_sec)}")
+                    parts.joinToString(" • ")
+                },
                 style = MaterialTheme.typography.titleSmall
             )
             // Wrap the buttons in another Row to keep them together

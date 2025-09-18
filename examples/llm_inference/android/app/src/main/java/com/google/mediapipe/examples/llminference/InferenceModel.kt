@@ -88,6 +88,10 @@ class InferenceModel private constructor(context: Context) {
         return llmInferenceSession.generateResponseAsync(progressListener)
     }
 
+    fun estimateTokenSize(text: String): Int {
+        return llmInferenceSession.sizeInTokens(text)
+    }
+
     fun estimateTokensRemaining(prompt: String): Int {
         val context = uiState.messages.joinToString { it.rawMessage } + prompt
         if (context.isEmpty()) return -1 // Specia marker if no content has been added
